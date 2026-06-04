@@ -1,0 +1,7 @@
+Person ID,Zone,Time Spent (s)
+5,Checkout Lane 3,5.4
+1,Checkout Lane 3,11.0
+6,Checkout Lane 3,9.8
+7,Checkout Lane 2,9.133
+
+Average time in queue (s),8.833

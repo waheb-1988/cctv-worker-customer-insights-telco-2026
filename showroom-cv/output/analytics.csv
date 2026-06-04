@@ -1,0 +1,54 @@
+Person ID,Role,Zone,Entry (s),Exit (s),Dwell Time (s)
+181,Customer,Cashier / Reception,18.2,18.4,0.2
+178,Customer,Cashier / Reception,17.68,18.4,0.72
+162,Customer,Cashier / Reception,17.52,18.4,0.88
+173,Customer,Cashier / Reception,17.08,18.4,1.32
+167,Customer,Entrance,16.72,18.4,1.68
+158,Customer,Cashier / Reception,18.0,18.4,0.4
+164,Customer,Cashier / Reception,16.6,18.4,1.8
+163,Customer,Cashier / Reception,16.52,18.4,1.88
+161,Customer,Cashier / Reception,16.4,18.4,2.0
+159,Customer,Cashier / Reception,16.24,18.4,2.16
+154,Customer,Cashier / Reception,15.96,18.4,2.44
+148,Customer,Cashier / Reception,15.56,18.4,2.84
+145,Customer,Cashier / Reception,14.8,18.4,3.6
+144,Customer,Cashier / Reception,14.32,18.4,4.08
+143,Customer,Entrance,14.24,18.4,4.16
+139,Customer,Cashier / Reception,13.52,18.4,4.88
+125,Customer,Cashier / Reception,10.64,18.4,7.76
+115,Customer,Cashier / Reception,9.76,18.4,8.64
+113,Customer,Cashier / Reception,9.64,18.4,8.76
+106,Customer,Cashier / Reception,9.36,18.4,9.04
+101,Customer,Entrance,8.76,18.4,9.64
+96,Customer,Cashier / Reception,8.44,18.4,9.96
+93,Customer,Cashier / Reception,8.28,18.4,10.12
+91,Customer,Entrance,7.96,18.4,10.44
+89,Customer,Cashier / Reception,7.8,18.4,10.6
+74,Customer,Cashier / Reception,7.76,18.4,10.64
+84,Customer,Entrance,7.44,18.4,10.96
+77,Customer,Cashier / Reception,6.88,18.4,11.52
+76,Customer,Cashier / Reception,6.8,18.4,11.6
+75,Customer,Cashier / Reception,6.72,18.4,11.68
+73,Customer,Cashier / Reception,6.64,18.4,11.76
+59,Customer,Cashier / Reception,5.28,18.4,13.12
+53,Customer,Cashier / Reception,4.72,18.4,13.68
+47,Customer,Entrance,4.2,18.4,14.2
+40,Customer,Cashier / Reception,3.68,18.4,14.72
+37,Customer,Entrance,3.12,18.4,15.28
+35,Customer,Cashier / Reception,2.92,18.4,15.48
+34,Customer,Cashier / Reception,5.48,18.4,12.92
+5,Customer,Cashier / Reception,2.32,18.4,16.08
+29,Customer,Cashier / Reception,1.76,18.4,16.64
+21,Customer,Cashier / Reception,0.88,18.4,17.52
+158,Customer,Cashier / Reception,16.68,17.16,0.48
+124,Customer,Cashier / Reception,11.92,12.2,0.28
+99,Customer,Entrance,10.04,10.08,0.04
+64,Customer,Entrance,8.72,9.0,0.28
+45,Customer,Cashier / Reception,6.08,6.8,0.72
+34,Customer,Cashier / Reception,4.52,5.4,0.88
+45,Customer,Cashier / Reception,4.0,5.24,1.24
+54,Customer,Cashier / Reception,4.76,4.92,0.16
+6,Customer,Entrance,2.68,3.48,0.8
+34,Customer,Cashier / Reception,2.8,3.24,0.44
+32,Customer,Cashier / Reception,2.4,2.84,0.44
+6,Customer,Entrance,0.04,1.36,1.32

@@ -1,0 +1,23 @@
+============================================================
+  SHOWROOM CCTV ANALYTICS — SUMMARY REPORT
+============================================================
+
+Zone : Cashier / Reception
+  Total visits      : 42
+  Customer visits   : 42
+  Worker visits     : 0
+  Avg dwell (all)   : 6.6s
+  Avg dwell (cust.) : 6.6s
+  Avg dwell (work.) : N/A
+  Max dwell         : 17.5s
+  Min dwell         : 0.2s
+
+Zone : Entrance
+  Total visits      : 11
+  Customer visits   : 11
+  Worker visits     : 0
+  Avg dwell (all)   : 6.2s
+  Avg dwell (cust.) : 6.2s
+  Avg dwell (work.) : N/A
+  Max dwell         : 15.3s
+  Min dwell         : 0.0s

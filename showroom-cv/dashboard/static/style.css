@@ -1,0 +1,140 @@
+/* ── Reset & base ──────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #0d1117;
+  --surface:   #161b22;
+  --border:    #30363d;
+  --text:      #c9d1d9;
+  --muted:     #8b949e;
+  --accent:    #58a6ff;
+  --green:     #3fb950;
+  --red:       #f85149;
+  --orange:    #d29922;
+  --purple:    #bc8cff;
+  --radius:    8px;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ── Layout ────────────────────────────────────────────────────────────────── */
+.page-wrapper {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+header h1 { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+header .status { font-size: 0.8rem; color: var(--muted); }
+.dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+            display: inline-block; margin-right: 6px; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* ── Section titles ────────────────────────────────────────────────────────── */
+.section-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+/* ── Cards ─────────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+
+/* ── Zone grid ─────────────────────────────────────────────────────────────── */
+.zone-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 32px;
+}
+.zone-card { text-align: center; }
+.zone-card .zone-name { font-weight: 600; margin-bottom: 10px; font-size: 0.9rem; }
+.zone-card .stat-row { display: flex; justify-content: space-between; font-size: 0.8rem; margin: 4px 0; }
+.zone-card .stat-row .label { color: var(--muted); }
+.zone-card .visits-total { font-size: 2rem; font-weight: 700; color: var(--accent); line-height: 1.1; }
+.zone-card .visits-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 10px; }
+
+/* ── Charts row ────────────────────────────────────────────────────────────── */
+.charts-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.chart-card { display: flex; flex-direction: column; }
+.chart-card canvas { flex: 1; }
+
+/* ── Table ─────────────────────────────────────────────────────────────────── */
+.table-section { margin-bottom: 32px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+th {
+  text-align: left;
+  padding: 8px 12px;
+  background: #1c2128;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  border-bottom: 1px solid var(--border);
+}
+td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #1c2128; }
+
+.role-worker   { color: #f85149; font-weight: 600; }
+.role-customer { color: #3fb950; font-weight: 600; }
+
+/* ── Heatmap ───────────────────────────────────────────────────────────────── */
+.heatmap-section { margin-bottom: 32px; }
+.heatmap-section img {
+  max-width: 100%;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.no-heatmap {
+  text-align: center;
+  padding: 40px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+/* ── Footer ────────────────────────────────────────────────────────────────── */
+footer {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .charts-row { grid-template-columns: 1fr; }
+  .zone-grid  { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+}

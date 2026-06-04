@@ -1,0 +1,5 @@
+inference
+supervision
+opencv-python
+pandas
+flask

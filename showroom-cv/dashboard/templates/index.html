@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Showroom CCTV Analytics</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <!-- ── Header ──────────────────────────────────────────────────────────── -->
+  <header>
+    <h1>📹 Showroom CCTV Analytics</h1>
+    <div class="status">
+      <span class="dot-live"></span>
+      <span id="last-updated">Connecting…</span>
+    </div>
+  </header>
+
+  <!-- ── Zone Cards ──────────────────────────────────────────────────────── -->
+  <p class="section-title">Zone Overview</p>
+  <div class="zone-grid" id="zone-cards">
+    <div class="card zone-card" style="color:var(--muted)">Loading zone data…</div>
+  </div>
+
+  <!-- ── Charts ──────────────────────────────────────────────────────────── -->
+  <p class="section-title">Analytics Charts</p>
+  <div class="charts-row">
+    <div class="card chart-card">
+      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
+        Average Dwell Time per Zone (seconds)
+      </p>
+      <canvas id="barChart" height="220"></canvas>
+    </div>
+    <div class="card chart-card">
+      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
+        Visit Share — Customers vs Workers
+      </p>
+      <canvas id="pieChart" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- ── Recent Events Table ─────────────────────────────────────────────── -->
+  <p class="section-title">Recent Zone Events</p>
+  <div class="card table-section">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Person ID</th>
+          <th>Role</th>
+          <th>Zone</th>
+          <th>Entry (s)</th>
+          <th>Exit (s)</th>
+          <th>Dwell (s)</th>
+        </tr>
+      </thead>
+      <tbody id="events-body">
+        <tr><td colspan="7" style="text-align:center;color:var(--muted)">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Heatmap ─────────────────────────────────────────────────────────── -->
+  <p class="section-title">Movement Heatmap</p>
+  <div class="heatmap-section" id="heatmap-section">
+    <div class="no-heatmap">Heatmap not yet generated — run <code>python main.py analyze</code> first.</div>
+  </div>
+
+  <footer>
+    Showroom CV · Auto-refreshes every 10 seconds ·
+    <a href="/api/summary" style="color:var(--accent)">API</a>
+  </footer>
+</div>
+
+<!-- ── JavaScript ──────────────────────────────────────────────────────────── -->
+<script>
+  const CHART_DEFAULTS = {
+    color: '#c9d1d9',
+    plugins: { legend: { labels: { color: '#c9d1d9' } } },
+    scales: {
+      x: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' } },
+      y: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' } },
+    },
+  };
+
+  let barChart = null;
+  let pieChart = null;
+
+  // ── Initialise charts ──────────────────────────────────────────────────────
+  function initBarChart(labels, custData, workData) {
+    const ctx = document.getElementById('barChart').getContext('2d');
+    if (barChart) barChart.destroy();
+    barChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Customers',
+            data: custData,
+            backgroundColor: 'rgba(63, 185, 80, 0.7)',
+            borderColor: '#3fb950',
+            borderWidth: 1,
+          },
+          {
+            label: 'Workers',
+            data: workData,
+            backgroundColor: 'rgba(248, 81, 73, 0.7)',
+            borderColor: '#f85149',
+            borderWidth: 1,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        ...CHART_DEFAULTS,
+        plugins: {
+          ...CHART_DEFAULTS.plugins,
+          tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y?.toFixed(1)}s` } },
+        },
+      },
+    });
+  }
+
+  function initPieChart(custTotal, workTotal) {
+    const ctx = document.getElementById('pieChart').getContext('2d');
+    if (pieChart) pieChart.destroy();
+    pieChart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Customers', 'Workers'],
+        datasets: [{
+          data: [custTotal, workTotal],
+          backgroundColor: ['rgba(63,185,80,0.8)', 'rgba(248,81,73,0.8)'],
+          borderColor: ['#3fb950', '#f85149'],
+          borderWidth: 2,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '55%',
+        plugins: { legend: { labels: { color: '#c9d1d9' } } },
+      },
+    });
+  }
+
+  // ── Render zone cards ──────────────────────────────────────────────────────
+  function renderZoneCards(data) {
+    const grid = document.getElementById('zone-cards');
+    if (!data || data.length === 0) {
+      grid.innerHTML = '<div class="card zone-card" style="color:var(--muted);grid-column:1/-1">No zone data yet — run analysis first.</div>';
+      return;
+    }
+    grid.innerHTML = data.map(z => {
+      const avgAll  = z.avg_dwell_all  != null ? z.avg_dwell_all.toFixed(1)  + 's' : '—';
+      const avgCust = z.avg_dwell_customers != null ? z.avg_dwell_customers.toFixed(1) + 's' : '—';
+      const avgWork = z.avg_dwell_workers   != null ? z.avg_dwell_workers.toFixed(1)   + 's' : '—';
+      return `
+        <div class="card zone-card">
+          <div class="zone-name">${z.zone_name}</div>
+          <div class="visits-total">${z.total_visits}</div>
+          <div class="visits-label">total visits</div>
+          <div class="stat-row"><span class="label">Customers</span><span style="color:#3fb950">${z.customer_visits}</span></div>
+          <div class="stat-row"><span class="label">Workers</span><span style="color:#f85149">${z.worker_visits}</span></div>
+          <div class="stat-row"><span class="label">Avg dwell</span><span>${avgAll}</span></div>
+          <div class="stat-row"><span class="label">Cust. avg</span><span>${avgCust}</span></div>
+          <div class="stat-row"><span class="label">Work. avg</span><span>${avgWork}</span></div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── Render events table ────────────────────────────────────────────────────
+  function renderEvents(events) {
+    const tbody = document.getElementById('events-body');
+    if (!events || events.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted)">No events recorded yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = events.slice(0, 20).map((ev, i) => {
+      const roleClass = ev.role === 'Worker' ? 'role-worker' : 'role-customer';
+      return `<tr>
+        <td style="color:var(--muted)">${i + 1}</td>
+        <td>${ev.track_id}</td>
+        <td class="${roleClass}">${ev.role}</td>
+        <td>${ev.zone_name}</td>
+        <td>${ev.entry_s?.toFixed(1) ?? '—'}</td>
+        <td>${ev.exit_s?.toFixed(1)  ?? '—'}</td>
+        <td><strong>${ev.dwell_s?.toFixed(1) ?? '—'}s</strong></td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ── Heatmap ────────────────────────────────────────────────────────────────
+  async function loadHeatmap() {
+    const sec = document.getElementById('heatmap-section');
+    try {
+      const res = await fetch('/api/heatmap');
+      if (res.ok) {
+        const blob = await res.blob();
+        const url  = URL.createObjectURL(blob);
+        sec.innerHTML = `<img src="${url}" alt="Movement heatmap" />`;
+      }
+    } catch (_) { /* keep placeholder */ }
+  }
+
+  // ── Main refresh ──────────────────────────────────────────────────────────
+  async function refresh() {
+    try {
+      const [summaryRes, eventsRes] = await Promise.all([
+        fetch('/api/summary'),
+        fetch('/api/events'),
+      ]);
+      const summary = await summaryRes.json();
+      const events  = await eventsRes.json();
+
+      renderZoneCards(summary);
+      renderEvents(events);
+
+      // Bar chart data
+      const labels   = summary.map(z => z.zone_name);
+      const custDwell = summary.map(z => z.avg_dwell_customers ?? 0);
+      const workDwell = summary.map(z => z.avg_dwell_workers   ?? 0);
+      initBarChart(labels, custDwell, workDwell);
+
+      // Pie chart data
+      const custTotal = summary.reduce((s, z) => s + (z.customer_visits ?? 0), 0);
+      const workTotal = summary.reduce((s, z) => s + (z.worker_visits   ?? 0), 0);
+      initPieChart(custTotal, workTotal);
+
+      document.getElementById('last-updated').textContent =
+        'Last updated: ' + new Date().toLocaleTimeString();
+
+    } catch (err) {
+      document.getElementById('last-updated').textContent = 'API unavailable';
+    }
+  }
+
+  // ── Boot ──────────────────────────────────────────────────────────────────
+  refresh();
+  loadHeatmap();
+  setInterval(refresh, 10_000);      // refresh data every 10s
+  setInterval(loadHeatmap, 60_000);  // refresh heatmap every 60s
+</script>
+</body>
+</html>
